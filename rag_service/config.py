@@ -34,3 +34,8 @@ if MONGO_URI and not os.getenv("MONGO_DB_NAME"):
         DB_NAME = urlparse(MONGO_URI).path.lstrip("/").split("/")[0] or DB_NAME
     except Exception:
         pass
+
+# Persistent query diagnostics. Set QUERY_LOGS_ENABLED=false to disable.
+QUERY_LOGS_ENABLED = os.getenv("QUERY_LOGS_ENABLED", "true").strip().lower() not in {"0", "false", "no", "off"}
+# Default retention is 90 days. Set to 0 to disable automatic TTL deletion.
+QUERY_LOG_RETENTION_DAYS = max(0, int(os.getenv("QUERY_LOG_RETENTION_DAYS", "90")))
