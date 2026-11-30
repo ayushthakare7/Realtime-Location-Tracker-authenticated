@@ -1,0 +1,239 @@
+{
+  "version": 1,
+  "description": "Synthetic Reva location-history evaluation set. All records and names are fictional.",
+  "syntheticUserId": "66a100000000000000000001",
+  "events": [
+    {
+      "_id": "66a200000000000000000001",
+      "username": "eval_user",
+      "eventType": "stay",
+      "placeName": "North Campus Library",
+      "summary": "Studied quietly, read textbooks, and worked on coursework in the main reading hall.",
+      "startAt": "2026-11-10T04:00:00Z",
+      "endAt": "2026-11-10T06:15:00Z",
+      "durationMinutes": 135,
+      "recordedAt": "2026-11-10T06:15:00Z"
+    },
+    {
+      "_id": "66a200000000000000000002",
+      "username": "eval_user",
+      "eventType": "stay",
+      "placeName": "Central Cafe",
+      "summary": "Had coffee and breakfast at a cafe near the central campus entrance.",
+      "startAt": "2026-11-11T03:30:00Z",
+      "endAt": "2026-11-11T04:10:00Z",
+      "durationMinutes": 40,
+      "recordedAt": "2026-11-11T04:10:00Z"
+    },
+    {
+      "_id": "66a200000000000000000003",
+      "username": "eval_user",
+      "eventType": "stay",
+      "placeName": "Robotics Laboratory",
+      "summary": "Worked on a robotics prototype, sensors, and a small autonomous navigation experiment.",
+      "startAt": "2026-11-12T08:00:00Z",
+      "endAt": "2026-11-12T11:00:00Z",
+      "durationMinutes": 180,
+      "recordedAt": "2026-11-12T11:00:00Z"
+    },
+    {
+      "_id": "66a200000000000000000004",
+      "username": "eval_user",
+      "eventType": "stay",
+      "placeName": "University Sports Complex",
+      "summary": "Played badminton and completed an evening fitness session on the indoor courts.",
+      "startAt": "2026-11-13T12:00:00Z",
+      "endAt": "2026-11-13T13:30:00Z",
+      "durationMinutes": 90,
+      "recordedAt": "2026-11-13T13:30:00Z"
+    },
+    {
+      "_id": "66a200000000000000000005",
+      "username": "eval_user",
+      "eventType": "stay",
+      "placeName": "Riverside Park",
+      "summary": "Went for a walk along the river path and spent time outdoors among the trees.",
+      "startAt": "2026-11-14T11:00:00Z",
+      "endAt": "2026-11-14T12:00:00Z",
+      "durationMinutes": 60,
+      "recordedAt": "2026-11-14T12:00:00Z"
+    },
+    {
+      "_id": "66a200000000000000000006",
+      "username": "eval_user",
+      "eventType": "stay",
+      "placeName": "City Bookstore",
+      "summary": "Browsed programming books, bought a Python reference book, and looked at technical magazines.",
+      "startAt": "2026-11-15T05:00:00Z",
+      "endAt": "2026-11-15T05:45:00Z",
+      "durationMinutes": 45,
+      "recordedAt": "2026-11-15T05:45:00Z"
+    },
+    {
+      "_id": "66a200000000000000000007",
+      "username": "eval_user",
+      "eventType": "stay",
+      "placeName": "Innovation Tech Park",
+      "summary": "Attended a software engineering meetup and discussed backend development and data systems.",
+      "startAt": "2026-11-16T09:00:00Z",
+      "endAt": "2026-11-16T11:00:00Z",
+      "durationMinutes": 120,
+      "recordedAt": "2026-11-16T11:00:00Z"
+    },
+    {
+      "_id": "66a200000000000000000008",
+      "username": "eval_user",
+      "eventType": "stay",
+      "placeName": "Green Market",
+      "summary": "Bought vegetables, fruit, and household groceries from the neighborhood market.",
+      "startAt": "2026-11-17T06:00:00Z",
+      "endAt": "2026-11-17T06:35:00Z",
+      "durationMinutes": 35,
+      "recordedAt": "2026-11-17T06:35:00Z"
+    },
+    {
+      "_id": "66a200000000000000000009",
+      "username": "eval_user",
+      "eventType": "stay",
+      "placeName": "Metro Transit Station",
+      "summary": "Waited for the metro and travelled through the city's public transit interchange.",
+      "startAt": "2026-11-18T07:00:00Z",
+      "endAt": "2026-11-18T07:20:00Z",
+      "durationMinutes": 20,
+      "recordedAt": "2026-11-18T07:20:00Z"
+    },
+    {
+      "_id": "66a200000000000000000010",
+      "username": "eval_user",
+      "eventType": "stay",
+      "placeName": "Campus Food Court",
+      "summary": "Had lunch with classmates at the campus food court and sat near the outdoor seating area.",
+      "startAt": "2026-11-19T07:30:00Z",
+      "endAt": "2026-11-19T08:15:00Z",
+      "durationMinutes": 45,
+      "recordedAt": "2026-11-19T08:15:00Z"
+    }
+  ],
+  "queries": [
+    {
+      "id": "Q01",
+      "question": "Where did I go to read and study my textbooks?",
+      "expectedEventIds": [
+        "66a200000000000000000001"
+      ],
+      "expectedPhrases": [
+        "North Campus Library"
+      ]
+    },
+    {
+      "id": "Q02",
+      "question": "Which place did I visit for coffee and breakfast?",
+      "expectedEventIds": [
+        "66a200000000000000000002"
+      ],
+      "expectedPhrases": [
+        "Central Cafe"
+      ]
+    },
+    {
+      "id": "Q03",
+      "question": "Where was I working with sensors and an autonomous robot prototype?",
+      "expectedEventIds": [
+        "66a200000000000000000003"
+      ],
+      "expectedPhrases": [
+        "Robotics Laboratory"
+      ]
+    },
+    {
+      "id": "Q04",
+      "question": "At which venue did I play badminton indoors?",
+      "expectedEventIds": [
+        "66a200000000000000000004"
+      ],
+      "expectedPhrases": [
+        "University Sports Complex"
+      ]
+    },
+    {
+      "id": "Q05",
+      "question": "Where did I take a walk beside the river and trees?",
+      "expectedEventIds": [
+        "66a200000000000000000005"
+      ],
+      "expectedPhrases": [
+        "Riverside Park"
+      ]
+    },
+    {
+      "id": "Q06",
+      "question": "Where did I purchase a Python programming reference book?",
+      "expectedEventIds": [
+        "66a200000000000000000006"
+      ],
+      "expectedPhrases": [
+        "City Bookstore"
+      ]
+    },
+    {
+      "id": "Q07",
+      "question": "Where did I attend a meetup about software engineering and backend systems?",
+      "expectedEventIds": [
+        "66a200000000000000000007"
+      ],
+      "expectedPhrases": [
+        "Innovation Tech Park"
+      ]
+    },
+    {
+      "id": "Q08",
+      "question": "Which market did I use to buy vegetables and fruit?",
+      "expectedEventIds": [
+        "66a200000000000000000008"
+      ],
+      "expectedPhrases": [
+        "Green Market"
+      ]
+    },
+    {
+      "id": "Q09",
+      "question": "Where did I wait for public transport before taking the metro?",
+      "expectedEventIds": [
+        "66a200000000000000000009"
+      ],
+      "expectedPhrases": [
+        "Metro Transit Station"
+      ]
+    },
+    {
+      "id": "Q10",
+      "question": "Where did I have lunch with my classmates?",
+      "expectedEventIds": [
+        "66a200000000000000000010"
+      ],
+      "expectedPhrases": [
+        "Campus Food Court"
+      ]
+    },
+    {
+      "id": "Q11",
+      "question": "Which place in my history is associated with reading, studying and coursework?",
+      "expectedEventIds": [
+        "66a200000000000000000001"
+      ],
+      "expectedPhrases": [
+        "North Campus Library"
+      ]
+    },
+    {
+      "id": "Q12",
+      "question": "Which location is connected to badminton, exercise and an indoor court?",
+      "expectedEventIds": [
+        "66a200000000000000000004"
+      ],
+      "expectedPhrases": [
+        "University Sports Complex"
+      ]
+    }
+  ]
+}
