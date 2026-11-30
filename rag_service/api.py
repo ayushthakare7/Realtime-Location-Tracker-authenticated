@@ -1,5 +1,6 @@
 """HTTP boundary: authentication, validation, health, and RAG endpoints."""
 import hmac
+import time
 import json
 from http.server import BaseHTTPRequestHandler
 from urllib.parse import urlparse
@@ -11,6 +12,7 @@ from indexing import index_event
 from intent import extract_question_intent
 from graph import workflow
 from time_queries import answer_time_question
+from query_logging import log_query
 
 class RequestError(Exception):
     def __init__(self, status: int, message: str):
@@ -152,15 +154,30 @@ class RevaRAGHandler(BaseHTTPRequestHandler):
                     self.wfile.write(("data: " + packet + "\n\n").encode("utf-8"))
                     self.wfile.flush()
 
+                started = time.perf_counter()
+                stage_timings = {}
+                retrieved_events = []
+                answer_parts = []
+                extracted_intent = {"intent": "unknown"}
                 try:
                     emit("progress", message="Checking your location history and preparing Reva...")
+                    stage_started = time.perf_counter()
                     extracted_intent = extract_question_intent(question.strip())
+                    stage_timings["intentExtraction"] = round((time.perf_counter() - stage_started) * 1000, 2)
                     direct_answer = answer_time_question(
                         question.strip(), user_ids, context, mongo[DB_NAME], extracted_intent
                     )
                     if direct_answer is not None:
+                        answer_parts.append(direct_answer)
                         emit("token", content=direct_answer)
                         emit("done")
+                        log_query(
+                            user_id=payload.get("userId") or payload.get("user_id"),
+                            question=question.strip(), intent=extracted_intent.get("intent", "time_query"),
+                            stage_latency_ms=stage_timings,
+                            total_latency_ms=(time.perf_counter() - started) * 1000,
+                            no_answer=not bool(direct_answer.strip()), status="success",
+                        )
                         return
 
                     emit("progress", message="I found the relevant context. Reva is composing an answer...")
@@ -170,19 +187,46 @@ class RevaRAGHandler(BaseHTTPRequestHandler):
                         "context": context,
                         "intent": extracted_intent.get("intent", "other"),
                     }
-                    for message_chunk, metadata in workflow.stream(graph_input, stream_mode="messages"):
-                        if metadata.get("langgraph_node") != "generate_answer":
-                            continue
-                        content = getattr(message_chunk, "content", "")
-                        if isinstance(content, str) and content:
-                            emit("token", content=content)
-                        elif isinstance(content, list):
-                            for item in content:
-                                if isinstance(item, dict) and isinstance(item.get("text"), str) and item["text"]:
-                                    emit("token", content=item["text"])
+                    for mode, chunk in workflow.stream(graph_input, stream_mode=["messages", "updates"]):
+                        if mode == "updates" and isinstance(chunk, dict):
+                            retrieval_update = chunk.get("retrieve_authorized_events")
+                            if isinstance(retrieval_update, dict):
+                                retrieved_events = retrieval_update.get("events", []) or []
+                                stage_timings.update(retrieval_update.get("stage_latency_ms", {}))
+                            for node_update in chunk.values():
+                                if isinstance(node_update, dict):
+                                    stage_timings.update(node_update.get("stage_latency_ms", {}))
+                        elif mode == "messages":
+                            message_chunk, metadata = chunk
+                            if metadata.get("langgraph_node") != "generate_answer":
+                                continue
+                            content = getattr(message_chunk, "content", "")
+                            if isinstance(content, str) and content:
+                                answer_parts.append(content)
+                                emit("token", content=content)
+                            elif isinstance(content, list):
+                                for item in content:
+                                    if isinstance(item, dict) and isinstance(item.get("text"), str) and item["text"]:
+                                        answer_parts.append(item["text"])
+                                        emit("token", content=item["text"])
                     emit("done")
+                    log_query(
+                        user_id=payload.get("userId") or payload.get("user_id"),
+                        question=question.strip(), intent=extracted_intent.get("intent", "other"),
+                        retrieved_events=retrieved_events, stage_latency_ms=stage_timings,
+                        total_latency_ms=(time.perf_counter() - started) * 1000,
+                        no_answer=not bool("".join(answer_parts).strip()), status="success",
+                    )
                     print("[Reva RAG] /ask-stream completed", flush=True)
                 except Exception as exc:
+                    log_query(
+                        user_id=payload.get("userId") or payload.get("user_id"),
+                        question=question.strip(), intent=extracted_intent.get("intent", "unknown"),
+                        retrieved_events=retrieved_events, stage_latency_ms=stage_timings,
+                        total_latency_ms=(time.perf_counter() - started) * 1000,
+                        no_answer=not bool("".join(answer_parts).strip()),
+                        status="error", error_type=type(exc).__name__,
+                    )
                     print(f"[Reva RAG] streaming request failed: {type(exc).__name__}: {exc}", flush=True)
                     emit("error", message="Reva couldn't complete this answer. Please try again.")
                 return
@@ -200,21 +244,34 @@ class RevaRAGHandler(BaseHTTPRequestHandler):
                     raise RequestError(400, "authorizedUserIds must contain strings")
                 if not isinstance(context, dict):
                     raise RequestError(400, "context must be an object")
+                started = time.perf_counter()
+                stage_timings = {}
+                retrieved_events = []
+                extracted_intent = {"intent": "unknown"}
                 try:
-                    # Extract meaning and time/place slots from natural language first. The LLM
-                    # plans the query; deterministic MongoDB calculations answer from actual records.
+                    # Extract meaning and time/place slots before answering.
+                    stage_started = time.perf_counter()
                     extracted_intent = extract_question_intent(question.strip())
+                    stage_timings["intentExtraction"] = round((time.perf_counter() - stage_started) * 1000, 2)
                     direct_answer = answer_time_question(
                         question.strip(), user_ids, context, mongo[DB_NAME], extracted_intent
                     )
                     if direct_answer is not None:
-                        self.send_json(200, {
+                        response = {
                             "success": True,
                             "answer": direct_answer,
                             "intent": extracted_intent.get("intent", "time_query"),
                             "extractedIntent": extracted_intent,
                             "retrievedEvents": 0,
-                        })
+                        }
+                        log_query(
+                            user_id=payload.get("userId") or payload.get("user_id"),
+                            question=question.strip(), intent=extracted_intent.get("intent", "time_query"),
+                            stage_latency_ms=stage_timings,
+                            total_latency_ms=(time.perf_counter() - started) * 1000,
+                            no_answer=not bool(direct_answer.strip()), status="success",
+                        )
+                        self.send_json(200, response)
                         return
                     print("[Reva RAG] /ask invoking LangGraph workflow", flush=True)
                     result = workflow.invoke({
@@ -223,16 +280,32 @@ class RevaRAGHandler(BaseHTTPRequestHandler):
                         "context": context,
                         "intent": extracted_intent.get("intent", "other"),
                     })
+                    retrieved_events = result.get("events", []) or []
+                    stage_timings.update(result.get("stage_latency_ms", {}))
                     print("[Reva RAG] /ask workflow completed; sending response", flush=True)
                     response = {
                         "success": True,
                         "answer": result.get("answer", ""),
                         "intent": result.get("intent", extracted_intent.get("intent", "other")),
                         "extractedIntent": extracted_intent,
-                        "retrievedEvents": len(result.get("events", [])),
+                        "retrievedEvents": len(retrieved_events),
                         "locationTools": result.get("location_tools", {"route": "none", "results": []}),
                     }
+                    log_query(
+                        user_id=payload.get("userId") or payload.get("user_id"),
+                        question=question.strip(), intent=response["intent"],
+                        retrieved_events=retrieved_events, stage_latency_ms=stage_timings,
+                        total_latency_ms=(time.perf_counter() - started) * 1000,
+                        no_answer=not bool(response["answer"].strip()), status="success",
+                    )
                 except Exception as exc:
+                    log_query(
+                        user_id=payload.get("userId") or payload.get("user_id"),
+                        question=question.strip(), intent=extracted_intent.get("intent", "unknown"),
+                        retrieved_events=retrieved_events, stage_latency_ms=stage_timings,
+                        total_latency_ms=(time.perf_counter() - started) * 1000,
+                        no_answer=True, status="error", error_type=type(exc).__name__,
+                    )
                     print(f"[Reva RAG] request failed: {type(exc).__name__}: {exc}", flush=True)
                     raise RequestError(502, "RAG processing failed. Check service logs and configuration.") from exc
                 self.send_json(200, response)
