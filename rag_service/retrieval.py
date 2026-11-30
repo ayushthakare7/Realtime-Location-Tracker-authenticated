@@ -1,5 +1,6 @@
 """Authorized location-history retrieval and evidence preparation."""
 from datetime import datetime, timedelta, timezone
+import time
 from typing import Any
 from bson import ObjectId
 
@@ -16,6 +17,7 @@ def location_tools_node(state: GraphState) -> GraphState:
     label coordinates or resolve public place names; they never establish a
     person's live location or replace MongoDB GPS/history.
     """
+    started = time.perf_counter()
     try:
         result = resolve_location_tools(
             state.get("question", ""),
@@ -24,10 +26,14 @@ def location_tools_node(state: GraphState) -> GraphState:
         )
         if result.get("route") != "none":
             print(f"[Reva RAG] location tool route={result.get('route')} results={len(result.get('results', []))}", flush=True)
-        return {"location_tools": result}
+        timings = dict(state.get("stage_latency_ms", {}))
+        timings["locationTools"] = round((time.perf_counter() - started) * 1000, 2)
+        return {"location_tools": result, "stage_latency_ms": timings}
     except Exception as exc:
         print(f"[Reva RAG] location tools unavailable ({type(exc).__name__}); continuing with authorized context", flush=True)
-        return {"location_tools": {"route": "error", "results": []}}
+        timings = dict(state.get("stage_latency_ms", {}))
+        timings["locationTools"] = round((time.perf_counter() - started) * 1000, 2)
+        return {"location_tools": {"route": "error", "results": []}, "stage_latency_ms": timings}
 
 def retrieve_node(state: GraphState) -> GraphState:
     """Retrieve authorized history semantically first, with a MongoDB fallback.
@@ -35,9 +41,12 @@ def retrieve_node(state: GraphState) -> GraphState:
     The fallback is important during first deployment, while Atlas builds the
     vector index, or if embedding/vector search temporarily fails.
     """
+    started = time.perf_counter()
     ids = [ObjectId(value) for value in state["authorized_user_ids"] if ObjectId.is_valid(value)]
     if not ids:
-        return {"events": []}
+        timings = dict(state.get("stage_latency_ms", {}))
+        timings["retrieval"] = round((time.perf_counter() - started) * 1000, 2)
+        return {"events": [], "stage_latency_ms": timings}
 
     q = state["question"].lower()
     now = datetime.now(timezone.utc)
@@ -100,7 +109,9 @@ def retrieve_node(state: GraphState) -> GraphState:
             print(f"[Reva RAG] retrieve: vector search completed with {len(events)} events", flush=True)
             if events:
                 print(f"[Reva RAG] semantic retrieval returned {len(events)} events", flush=True)
-                return {"events": serialize(events)}
+                timings = dict(state.get("stage_latency_ms", {}))
+                timings["retrieval"] = round((time.perf_counter() - started) * 1000, 2)
+                return {"events": serialize(events), "stage_latency_ms": timings}
             print("[Reva RAG] vector search returned no events; using MongoDB fallback", flush=True)
         except Exception as exc:
             print(f"[Reva RAG] semantic retrieval unavailable ({type(exc).__name__}: {exc}); using MongoDB fallback", flush=True)
@@ -114,12 +125,17 @@ def retrieve_node(state: GraphState) -> GraphState:
         .limit(min(max(TOP_K, 6), 8))
     )
     print(f"[Reva RAG] MongoDB fallback returned {len(events)} events", flush=True)
-    return {"events": serialize(events)}
+    timings = dict(state.get("stage_latency_ms", {}))
+    timings["retrieval"] = round((time.perf_counter() - started) * 1000, 2)
+    return {"events": serialize(events), "stage_latency_ms": timings}
 
 def evidence_node(state: GraphState) -> GraphState:
+    started = time.perf_counter()
     events = state.get("events", [])
     if not events:
-        return {"evidence": "No matching historical location events were retrieved."}
+        timings = dict(state.get("stage_latency_ms", {}))
+        timings["evidence"] = round((time.perf_counter() - started) * 1000, 2)
+        return {"evidence": "No matching historical location events were retrieved.", "stage_latency_ms": timings}
     lines = []
     # Bound each record so even verbose user-generated summaries cannot overflow
     # Groq's request token budget when several events are retrieved.
@@ -135,5 +151,7 @@ def evidence_node(state: GraphState) -> GraphState:
             f"Person={username}; event={event_type}; place={place}; "
             f"start={start}; end={end}; duration_minutes={duration}; summary={summary}"
         )
-    return {"evidence": "\n".join(lines)}
+    timings = dict(state.get("stage_latency_ms", {}))
+    timings["evidence"] = round((time.perf_counter() - started) * 1000, 2)
+    return {"evidence": "\n".join(lines), "stage_latency_ms": timings}
 
