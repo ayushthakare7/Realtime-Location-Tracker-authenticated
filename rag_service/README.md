@@ -60,3 +60,8 @@ Example document:
 ```
 
 Questions may contain personal information, so restrict access to this collection to trusted operators and retain logs only as long as needed. No admin-facing query-log API is exposed.
+
+
+## Offline evaluation
+
+The isolated synthetic benchmark is documented in [EVALUATION_README.md](EVALUATION_README.md). It uses a dedicated `EVAL_MONGO_URI`, a reserved synthetic user ID, 10 fictional location events, and 12 labelled queries. Run `python rag_service/evaluate.py` from the repository root after configuring a separate evaluation database and Groq credentials. It reports Hit@3, Hit@5, phrase-match answer accuracy, and per-query results. Generated `rag_service/evaluation/latest_results.json` is intentionally git-ignored.
