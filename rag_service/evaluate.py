@@ -37,24 +37,7 @@ def load_dataset():
             raise RuntimeError(f'{item.get("id", "?")} is missing labels.')
     return data
 
-def wait_for_index(database, index_name, timeout=180):
-    deadline = time.time() + timeout
-    while time.time() < deadline:
-        try:
-            indexes = database.command({"listSearchIndexes": "locationevents"}).get("cursor", {}).get("firstBatch", [])
-            index = next((x for x in indexes if x.get("name") == index_name), None)
-            if index and index.get("status") == "READY" and index.get("queryable", True):
-                return
-            if index and index.get("status") == "FAILED":
-                raise RuntimeError(f"Atlas vector index failed: {index}")
-        except RuntimeError:
-            raise
-        except Exception:
-            pass
-        time.sleep(3)
-    raise RuntimeError(f"Atlas vector index {index_name} did not become READY in {timeout}s.")
-
-def seed(data, coll, database, index_name):
+def seed(data, coll):
     from bson import ObjectId
     from embeddings import embeddings
     from indexing import event_text
@@ -74,18 +57,7 @@ def seed(data, coll, database, index_name):
             "recordedAt": parse_date(event["recordedAt"]), "embedding": vector,
         })
     coll.insert_many(docs)
-    try:
-        database.command({"createSearchIndexes": "locationevents", "indexes": [{
-            "name": index_name, "type": "vectorSearch", "definition": {"fields": [
-                {"type": "vector", "path": "embedding", "numDimensions": 384, "similarity": "cosine"},
-                {"type": "filter", "path": "userId"},
-                {"type": "filter", "path": "recordedAt"},
-            ]}
-        }]})
-    except Exception as exc:
-        if "already exists" not in str(exc).lower() and "duplicate" not in str(exc).lower():
-            print(f"Vector index creation note: {type(exc).__name__}: {exc}")
-    wait_for_index(database, index_name)
+    print("Using the existing Atlas Vector Search index. Confirm it is READY in the Atlas UI.")
     return user_id
 
 def main():
@@ -110,9 +82,9 @@ def main():
         count = coll.count_documents({"userId": user_id})
         if count != len(data["events"]):
             raise RuntimeError(f"--no-seed expected {len(data['events'])} events, found {count}. Run without --no-seed.")
-        wait_for_index(mongo[db_name], VECTOR_INDEX)
+        print("Reusing existing synthetic events and Atlas Vector Search index.")
     else:
-        user_id = seed(data, coll, mongo[db_name], VECTOR_INDEX)
+        user_id = seed(data, coll)
 
     rows = []
     for item in data["queries"]:
