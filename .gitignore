@@ -4,3 +4,6 @@ node_modules/
 __pycache__/
 *.py[cod]
 .pytest_cache/
+
+# Private Reva evaluation data generated from personal location history
+rag_service/evaluation_questions.local.json
