@@ -15,6 +15,7 @@ class GraphState(TypedDict, total=False):
     evidence: str
     answer: str
     location_tools: dict[str, Any]
+    stage_latency_ms: dict[str, float]
 
 def extract_question_intent(question: str) -> dict[str, Any]:
     """Use the configured LLM to map natural language to a small, validated query plan."""
@@ -58,12 +59,9 @@ def extract_question_intent(question: str) -> dict[str, Any]:
         return result
     except Exception as exc:
         print(f"[Reva RAG] intent extraction unavailable ({type(exc).__name__}); using fallback intent rules", flush=True)
-        # Do not lock the workflow into "other" when the LLM emits malformed JSON.
-        # classify_node will apply deterministic fallback rules to the original question.
         return {"intent": "fallback"}
 
 def classify_node(state: GraphState) -> GraphState:
-    # Prefer the validated LLM-extracted intent, then fall back to keyword rules.
     extracted_intent = state.get("intent")
     allowed_intents = {
         "location_at_time", "closest_people", "visit_duration", "movement_between_places",
@@ -77,7 +75,6 @@ def classify_node(state: GraphState) -> GraphState:
     if (any(term in question for term in ("closest", "nearest", "closer"))
             and any(term in question for term in ("when", "was", "were", "am i", "are we", "to me", "with me"))):
         return {"intent": "closest_people"}
-    # Also recognize common concise variants even when they omit "when".
     if any(term in question for term in ("closest to me", "nearest to me", "closest together", "nearest together")):
         return {"intent": "closest_people"}
     if any(term in question for term in ("summarize", "summary", "most visited", "usual", "frequently")):
@@ -87,4 +84,3 @@ def classify_node(state: GraphState) -> GraphState:
     if any(term in question for term in ("yesterday", "today", "last week", "this week", "visited", "visit", "where did", "how long", "when did", "history", "spent")):
         return {"intent": "history_summary"}
     return {"intent": "other"}
-
