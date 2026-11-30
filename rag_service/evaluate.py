@@ -10,8 +10,11 @@ def load_environment():
     from dotenv import load_dotenv
     load_dotenv()
     uri = os.getenv("EVAL_MONGO_URI", "").strip()
+    production_uri = os.getenv("MONGO_URI", "").strip()
     if not uri:
         raise RuntimeError("EVAL_MONGO_URI is required. The evaluator never falls back to production MONGO_URI.")
+    if production_uri and uri == production_uri:
+        raise RuntimeError("EVAL_MONGO_URI must be a separate evaluation connection string, not MONGO_URI.")
     db_name = os.getenv("EVAL_MONGO_DB_NAME", "reva_evaluation").strip()
     production_db = os.getenv("MONGO_DB_NAME", "").strip()
     if production_db and db_name == production_db:
@@ -113,8 +116,8 @@ def main():
 
     rows = []
     for item in data["queries"]:
-        extracted = extract_question_intent(item["question"])
         started = time.perf_counter()
+        extracted = extract_question_intent(item["question"])
         result = workflow.invoke({
             "question": item["question"],
             "authorized_user_ids": [str(user_id)],
