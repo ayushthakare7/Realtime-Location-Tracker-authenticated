@@ -34,7 +34,7 @@ From the repository root:
 python rag_service/evaluate.py
 \`\`\`
 
-The script seeds 10 fictional location events for the fixed synthetic user ID, embeds them with Reva's FastEmbed model, and runs 12 labelled questions through the actual LangGraph retrieval and answer-generation workflow. It assumes the Atlas Vector Search index already exists and is READY. It prints Hit@3, Hit@5, phrase-match answer accuracy, and average latency. Per-question details are saved to rag_service/evaluation/latest_results.json.
+The script seeds 10 fictional location events for the fixed synthetic user ID, embeds them with Reva's FastEmbed model, and runs 25 labelled questions through the actual LangGraph retrieval and answer-generation workflow. It assumes the Atlas Vector Search index already exists and is READY. It prints Hit@3, Hit@5, phrase-match answer accuracy, and average latency. Per-question details are saved to rag_service/evaluation/latest_results.json.
 
 To rerun without reseeding:
 
