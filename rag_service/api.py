@@ -27,7 +27,7 @@ def check_token(authorization: str | None):
 def get_log_user_id(payload: dict[str, Any]):
     """Use the authenticated Node user ID; context is a safe compatibility fallback."""
     context = payload.get("context")
-    user_id = get_log_user_id(payload)
+    user_id = payload.get("userId") or payload.get("user_id")
     if not user_id and isinstance(context, dict):
         user_id = context.get("currentUserId")
     return user_id
