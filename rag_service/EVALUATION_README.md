@@ -23,7 +23,7 @@ Phrase matching is a simple literal check, not semantic equivalence. Results are
    \`\`\`
 
 3. EVAL_MONGO_URI is mandatory. The script never falls back to production MONGO_URI. EVAL_MONGO_DB_NAME must differ from MONGO_DB_NAME.
-4. The Atlas project must support Vector Search. The script creates the same vector index used by Reva and waits until Atlas reports it READY.
+4. Create the Vector Search index in the Atlas UI before running the evaluator. Use the exact index name configured by Reva (`location_event_vector_index_384`) and the same fields: `embedding` as a 384-dimensional cosine vector, plus `userId` and `recordedAt` as filter fields. Wait until Atlas shows the index status as READY. The evaluator deliberately does not create or poll the index through database commands, which are not available in every Atlas tier/driver combination.
 5. Install dependencies from rag_service/requirements.txt.
 
 ## Run
@@ -34,7 +34,7 @@ From the repository root:
 python rag_service/evaluate.py
 \`\`\`
 
-The script seeds 10 fictional location events for the fixed synthetic user ID, embeds them with Reva's FastEmbed model, and runs 12 labelled questions through the actual LangGraph retrieval and answer-generation workflow. It prints Hit@3, Hit@5, phrase-match answer accuracy, and average latency. Per-question details are saved to rag_service/evaluation/latest_results.json.
+The script seeds 10 fictional location events for the fixed synthetic user ID, embeds them with Reva's FastEmbed model, and runs 12 labelled questions through the actual LangGraph retrieval and answer-generation workflow. It assumes the Atlas Vector Search index already exists and is READY. It prints Hit@3, Hit@5, phrase-match answer accuracy, and average latency. Per-question details are saved to rag_service/evaluation/latest_results.json.
 
 To rerun without reseeding:
 
