@@ -234,6 +234,136 @@
       "expectedPhrases": [
         "University Sports Complex"
       ]
+    },
+    {
+      "id": "Q13",
+      "question": "Which place did I visit for the longest study session?",
+      "expectedEventIds": [
+        "66a200000000000000000001"
+      ],
+      "expectedPhrases": [
+        "North Campus Library"
+      ]
+    },
+    {
+      "id": "Q14",
+      "question": "Where did I spend time working on an autonomous navigation experiment?",
+      "expectedEventIds": [
+        "66a200000000000000000003"
+      ],
+      "expectedPhrases": [
+        "Robotics Laboratory"
+      ]
+    },
+    {
+      "id": "Q15",
+      "question": "At what location did I do my evening fitness workout?",
+      "expectedEventIds": [
+        "66a200000000000000000004"
+      ],
+      "expectedPhrases": [
+        "University Sports Complex"
+      ]
+    },
+    {
+      "id": "Q16",
+      "question": "Which place did I visit to spend time outdoors near trees?",
+      "expectedEventIds": [
+        "66a200000000000000000005"
+      ],
+      "expectedPhrases": [
+        "Riverside Park"
+      ]
+    },
+    {
+      "id": "Q17",
+      "question": "Where did I buy a technical book related to Python?",
+      "expectedEventIds": [
+        "66a200000000000000000006"
+      ],
+      "expectedPhrases": [
+        "City Bookstore"
+      ]
+    },
+    {
+      "id": "Q18",
+      "question": "Which location hosted the meetup where I discussed data systems?",
+      "expectedEventIds": [
+        "66a200000000000000000007"
+      ],
+      "expectedPhrases": [
+        "Innovation Tech Park"
+      ]
+    },
+    {
+      "id": "Q19",
+      "question": "Where did I shop for household groceries?",
+      "expectedEventIds": [
+        "66a200000000000000000008"
+      ],
+      "expectedPhrases": [
+        "Green Market"
+      ]
+    },
+    {
+      "id": "Q20",
+      "question": "At which station did I wait before travelling by public transit?",
+      "expectedEventIds": [
+        "66a200000000000000000009"
+      ],
+      "expectedPhrases": [
+        "Metro Transit Station"
+      ]
+    },
+    {
+      "id": "Q21",
+      "question": "Which place did I visit around lunchtime to eat with classmates?",
+      "expectedEventIds": [
+        "66a200000000000000000010"
+      ],
+      "expectedPhrases": [
+        "Campus Food Court"
+      ]
+    },
+    {
+      "id": "Q22",
+      "question": "Where did I go for breakfast near the central campus entrance?",
+      "expectedEventIds": [
+        "66a200000000000000000002"
+      ],
+      "expectedPhrases": [
+        "Central Cafe"
+      ]
+    },
+    {
+      "id": "Q23",
+      "question": "Which location in my history is linked to textbooks and the main reading hall?",
+      "expectedEventIds": [
+        "66a200000000000000000001"
+      ],
+      "expectedPhrases": [
+        "North Campus Library"
+      ]
+    },
+    {
+      "id": "Q24",
+      "question": "Where did I play an indoor racket sport?",
+      "expectedEventIds": [
+        "66a200000000000000000004"
+      ],
+      "expectedPhrases": [
+        "University Sports Complex"
+      ]
+    },
+    {
+      "id": "Q25",
+      "question": "Which place did I visit for a software engineering gathering?",
+      "expectedEventIds": [
+        "66a200000000000000000007"
+      ],
+      "expectedPhrases": [
+        "Innovation Tech Park"
+      ]
     }
   ]
 }
