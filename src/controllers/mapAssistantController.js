@@ -244,7 +244,7 @@ exports.askMap = async (req, res) => {
       sendEvent({ type: "progress", message: "Connecting to Reva and checking your location history..." });
 
       try {
-        const upstream = await openRagStream({ question, userIds: authorizedHistoryIds, context });
+        const upstream = await openRagStream({ question, userId: uid, userIds: authorizedHistoryIds, context });
         if (!upstream.ok || !upstream.body) {
           const detail = await upstream.text().catch(() => "");
           throw new Error(detail || "The Reva RAG service is temporarily unavailable.");
@@ -266,7 +266,7 @@ exports.askMap = async (req, res) => {
     // Render may take several minutes to wake the Python RAG service. Return
     // immediately and let the browser poll this authenticated task for its answer.
     const task = ragTasks.start(req.user.userId, async () => {
-      const result = await askRagService({ question, userIds: authorizedHistoryIds, context });
+      const result = await askRagService({ question, userId: uid, userIds: authorizedHistoryIds, context });
       return result.answer || "I couldn't find enough information in the shared location history to answer that yet.";
     });
     return res.status(202).json({
