@@ -1,5 +1,6 @@
 """LangGraph workflow composition and answer generation."""
 from langchain_core.messages import HumanMessage, SystemMessage
+import time
 from langgraph.graph import END, START, StateGraph
 from langchain_core.runnables import RunnableConfig
 
@@ -8,6 +9,7 @@ from intent import GraphState, classify_node
 from retrieval import location_tools_node, retrieve_node, evidence_node
 
 def generate_node(state: GraphState, config: RunnableConfig) -> GraphState:
+    started = time.perf_counter()
     context = state.get("context", {})
     # Keep raw GPS inside the tool/runtime boundary. The LLM receives only
     # coarse labels and freshness metadata, not the underlying coordinates.
@@ -58,7 +60,9 @@ def generate_node(state: GraphState, config: RunnableConfig) -> GraphState:
                 if isinstance(item, dict) and isinstance(item.get("text"), str)
             )
     print("[Reva RAG] generate: Groq streaming completed", flush=True)
-    return {"answer": "".join(answer_parts).strip()}
+    timings = dict(state.get("stage_latency_ms", {}))
+    timings["generation"] = round((time.perf_counter() - started) * 1000, 2)
+    return {"answer": "".join(answer_parts).strip(), "stage_latency_ms": timings}
 
 def build_graph():
     graph = StateGraph(GraphState)
