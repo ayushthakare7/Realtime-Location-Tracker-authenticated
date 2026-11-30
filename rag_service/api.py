@@ -164,9 +164,11 @@ class RevaRAGHandler(BaseHTTPRequestHandler):
                     stage_started = time.perf_counter()
                     extracted_intent = extract_question_intent(question.strip())
                     stage_timings["intentExtraction"] = round((time.perf_counter() - stage_started) * 1000, 2)
+                    answer_started = time.perf_counter()
                     direct_answer = answer_time_question(
                         question.strip(), user_ids, context, mongo[DB_NAME], extracted_intent
                     )
+                    stage_timings["deterministicAnswer"] = round((time.perf_counter() - answer_started) * 1000, 2)
                     if direct_answer is not None:
                         answer_parts.append(direct_answer)
                         emit("token", content=direct_answer)
@@ -253,9 +255,11 @@ class RevaRAGHandler(BaseHTTPRequestHandler):
                     stage_started = time.perf_counter()
                     extracted_intent = extract_question_intent(question.strip())
                     stage_timings["intentExtraction"] = round((time.perf_counter() - stage_started) * 1000, 2)
+                    answer_started = time.perf_counter()
                     direct_answer = answer_time_question(
                         question.strip(), user_ids, context, mongo[DB_NAME], extracted_intent
                     )
+                    stage_timings["deterministicAnswer"] = round((time.perf_counter() - answer_started) * 1000, 2)
                     if direct_answer is not None:
                         response = {
                             "success": True,
