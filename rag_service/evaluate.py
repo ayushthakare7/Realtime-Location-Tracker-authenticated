@@ -2,9 +2,6 @@
 
 Run from the repository root:
     python rag_service/evaluate.py
-
-The private generated dataset is preferred. The public template is used only
-when the private dataset has not been generated.
 """
 import json
 import sys
@@ -22,20 +19,25 @@ DATASET = PRIVATE_DATASET if PRIVATE_DATASET.exists() else TEMPLATE_DATASET
 
 
 def contains_all(answer, phrases):
-    answer = answer.lower()
-    return all(phrase.lower() in answer for phrase in phrases)
+    answer = answer.casefold()
+    return all(phrase.casefold() in answer for phrase in phrases)
 
 
 def main():
-    questions = json.loads(DATASET.read_text(encoding="utf-8"))
-    if not questions:
-        print("Dataset is empty. Generate it first.")
+    if not DATASET.exists():
+        print("Dataset not found. Generate it first.")
         return
 
-    hit3 = 0
-    hit5 = 0
+    questions = json.loads(DATASET.read_text(encoding="utf-8"))
+    if not questions:
+        print("Dataset is empty. Generate it again.")
+        return
+
+    retrieval_hit3 = 0
+    retrieval_hit5 = 0
+    retrieval_completed = 0
     answer_correct = 0
-    successful = 0
+    answer_completed = 0
 
     for number, item in enumerate(questions, start=1):
         state = {
@@ -45,43 +47,52 @@ def main():
             "intent": "other",
         }
 
+        print(f"{number}. {item['question']}")
         try:
             state.update(retrieve_node(state))
-            found_ids = [event["_id"] for event in state.get("events", [])]
-            expected_ids = set(item["expected_event_ids"])
+            found_ids = [str(event["_id"]) for event in state.get("events", [])]
+            expected_ids = {str(event_id) for event_id in item["expected_event_ids"]}
+
             got_hit3 = bool(expected_ids.intersection(found_ids[:3]))
             got_hit5 = bool(expected_ids.intersection(found_ids[:5]))
+            retrieval_hit3 += int(got_hit3)
+            retrieval_hit5 += int(got_hit5)
+            retrieval_completed += 1
 
-            if got_hit3:
-                hit3 += 1
-            if got_hit5:
-                hit5 += 1
+            print(f"   Hit@3: {got_hit3} | Hit@5: {got_hit5}")
 
+        except Exception as error:
+            print(f"   RETRIEVAL ERROR: {error}")
+            continue
+
+        try:
             state.update(evidence_node(state))
             state.update(generate_node(state, config={}))
             correct = contains_all(
                 state.get("answer", ""),
                 item["expected_answer_contains"],
             )
-            if correct:
-                answer_correct += 1
-
-            successful += 1
-            print(f"{number}. {item['question']}")
-            print(f"   Hit@3: {got_hit3} | Hit@5: {got_hit5} | Answer correct: {correct}")
-
+            answer_correct += int(correct)
+            answer_completed += 1
+            print(f"   Answer correct: {correct}")
         except Exception as error:
-            print(f"{number}. ERROR: {error}")
-
-    if successful == 0:
-        print("No questions completed successfully.")
-        return
+            print(f"   ANSWER ERROR: {error}")
 
     print("\n===== REVA OFFLINE EVALUATION =====")
-    print(f"Successful questions: {successful}/{len(questions)}")
-    print(f"Hit@3:           {hit3}/{successful} = {hit3 / successful * 100:.1f}%")
-    print(f"Hit@5:           {hit5}/{successful} = {hit5 / successful * 100:.1f}%")
-    print(f"Answer accuracy: {answer_correct}/{successful} = {answer_correct / successful * 100:.1f}%")
+    print(f"Questions in dataset: {len(questions)}")
+
+    if retrieval_completed:
+        print(f"Retrieval evaluations: {retrieval_completed}/{len(questions)}")
+        print(f"Hit@3: {retrieval_hit3}/{retrieval_completed} = {retrieval_hit3 / retrieval_completed * 100:.1f}%")
+        print(f"Hit@5: {retrieval_hit5}/{retrieval_completed} = {retrieval_hit5 / retrieval_completed * 100:.1f}%")
+    else:
+        print("No retrieval questions completed successfully.")
+
+    if answer_completed:
+        print(f"Answer evaluations: {answer_completed}/{len(questions)}")
+        print(f"Answer accuracy: {answer_correct}/{answer_completed} = {answer_correct / answer_completed * 100:.1f}%")
+    else:
+        print("No answer-generation questions completed successfully.")
 
 
 if __name__ == "__main__":
