@@ -1,0 +1,355 @@
+{
+  "description": "Reva RAG golden set template. Replace every placeholder with real IDs from a dedicated synthetic/test account. Expected phrases are strict case-insensitive substrings of the generated answer.",
+  "cases": [
+    {
+      "id": "Q01",
+      "question": "Where was I yesterday afternoon?",
+      "intent": "history_summary",
+      "authorized_user_ids": [
+        "REPLACE_WITH_TEST_USER_OBJECTID"
+      ],
+      "expected_event_ids": [
+        "REPLACE_WITH_EXPECTED_LOCATIONEVENT_OBJECTID"
+      ],
+      "expected_answer_contains": [
+        "REPLACE_WITH_A_PHRASE_THAT_MUST_APPEAR_IN_THE_ANSWER"
+      ]
+    },
+    {
+      "id": "Q02",
+      "question": "Which places did I visit yesterday?",
+      "intent": "history_summary",
+      "authorized_user_ids": [
+        "REPLACE_WITH_TEST_USER_OBJECTID"
+      ],
+      "expected_event_ids": [
+        "REPLACE_WITH_EXPECTED_LOCATIONEVENT_OBJECTID"
+      ],
+      "expected_answer_contains": [
+        "REPLACE_WITH_A_PHRASE_THAT_MUST_APPEAR_IN_THE_ANSWER"
+      ]
+    },
+    {
+      "id": "Q03",
+      "question": "How long did I stay at the office yesterday?",
+      "intent": "visit_duration",
+      "authorized_user_ids": [
+        "REPLACE_WITH_TEST_USER_OBJECTID"
+      ],
+      "expected_event_ids": [
+        "REPLACE_WITH_EXPECTED_LOCATIONEVENT_OBJECTID"
+      ],
+      "expected_answer_contains": [
+        "REPLACE_WITH_A_PHRASE_THAT_MUST_APPEAR_IN_THE_ANSWER"
+      ]
+    },
+    {
+      "id": "Q04",
+      "question": "When did I arrive at the office yesterday?",
+      "intent": "location_timeline",
+      "authorized_user_ids": [
+        "REPLACE_WITH_TEST_USER_OBJECTID"
+      ],
+      "expected_event_ids": [
+        "REPLACE_WITH_EXPECTED_LOCATIONEVENT_OBJECTID"
+      ],
+      "expected_answer_contains": [
+        "REPLACE_WITH_A_PHRASE_THAT_MUST_APPEAR_IN_THE_ANSWER"
+      ]
+    },
+    {
+      "id": "Q05",
+      "question": "When did I leave the office yesterday?",
+      "intent": "location_timeline",
+      "authorized_user_ids": [
+        "REPLACE_WITH_TEST_USER_OBJECTID"
+      ],
+      "expected_event_ids": [
+        "REPLACE_WITH_EXPECTED_LOCATIONEVENT_OBJECTID"
+      ],
+      "expected_answer_contains": [
+        "REPLACE_WITH_A_PHRASE_THAT_MUST_APPEAR_IN_THE_ANSWER"
+      ]
+    },
+    {
+      "id": "Q06",
+      "question": "Summarize my location activity this week.",
+      "intent": "history_summary",
+      "authorized_user_ids": [
+        "REPLACE_WITH_TEST_USER_OBJECTID"
+      ],
+      "expected_event_ids": [
+        "REPLACE_WITH_EXPECTED_LOCATIONEVENT_OBJECTID"
+      ],
+      "expected_answer_contains": [
+        "REPLACE_WITH_A_PHRASE_THAT_MUST_APPEAR_IN_THE_ANSWER"
+      ]
+    },
+    {
+      "id": "Q07",
+      "question": "What was the first place I visited yesterday?",
+      "intent": "location_timeline",
+      "authorized_user_ids": [
+        "REPLACE_WITH_TEST_USER_OBJECTID"
+      ],
+      "expected_event_ids": [
+        "REPLACE_WITH_EXPECTED_LOCATIONEVENT_OBJECTID"
+      ],
+      "expected_answer_contains": [
+        "REPLACE_WITH_A_PHRASE_THAT_MUST_APPEAR_IN_THE_ANSWER"
+      ]
+    },
+    {
+      "id": "Q08",
+      "question": "What was the last place I visited yesterday?",
+      "intent": "location_timeline",
+      "authorized_user_ids": [
+        "REPLACE_WITH_TEST_USER_OBJECTID"
+      ],
+      "expected_event_ids": [
+        "REPLACE_WITH_EXPECTED_LOCATIONEVENT_OBJECTID"
+      ],
+      "expected_answer_contains": [
+        "REPLACE_WITH_A_PHRASE_THAT_MUST_APPEAR_IN_THE_ANSWER"
+      ]
+    },
+    {
+      "id": "Q09",
+      "question": "Did I visit the gym yesterday?",
+      "intent": "history_summary",
+      "authorized_user_ids": [
+        "REPLACE_WITH_TEST_USER_OBJECTID"
+      ],
+      "expected_event_ids": [
+        "REPLACE_WITH_EXPECTED_LOCATIONEVENT_OBJECTID"
+      ],
+      "expected_answer_contains": [
+        "REPLACE_WITH_A_PHRASE_THAT_MUST_APPEAR_IN_THE_ANSWER"
+      ]
+    },
+    {
+      "id": "Q10",
+      "question": "How many distinct places did I visit yesterday?",
+      "intent": "history_summary",
+      "authorized_user_ids": [
+        "REPLACE_WITH_TEST_USER_OBJECTID"
+      ],
+      "expected_event_ids": [
+        "REPLACE_WITH_EXPECTED_LOCATIONEVENT_OBJECTID"
+      ],
+      "expected_answer_contains": [
+        "REPLACE_WITH_A_PHRASE_THAT_MUST_APPEAR_IN_THE_ANSWER"
+      ]
+    },
+    {
+      "id": "Q11",
+      "question": "Which place did I spend the most time at yesterday?",
+      "intent": "history_summary",
+      "authorized_user_ids": [
+        "REPLACE_WITH_TEST_USER_OBJECTID"
+      ],
+      "expected_event_ids": [
+        "REPLACE_WITH_EXPECTED_LOCATIONEVENT_OBJECTID"
+      ],
+      "expected_answer_contains": [
+        "REPLACE_WITH_A_PHRASE_THAT_MUST_APPEAR_IN_THE_ANSWER"
+      ]
+    },
+    {
+      "id": "Q12",
+      "question": "Show my location timeline for yesterday morning.",
+      "intent": "location_timeline",
+      "authorized_user_ids": [
+        "REPLACE_WITH_TEST_USER_OBJECTID"
+      ],
+      "expected_event_ids": [
+        "REPLACE_WITH_EXPECTED_LOCATIONEVENT_OBJECTID"
+      ],
+      "expected_answer_contains": [
+        "REPLACE_WITH_A_PHRASE_THAT_MUST_APPEAR_IN_THE_ANSWER"
+      ]
+    },
+    {
+      "id": "Q13",
+      "question": "When did I reach the university yesterday?",
+      "intent": "location_timeline",
+      "authorized_user_ids": [
+        "REPLACE_WITH_TEST_USER_OBJECTID"
+      ],
+      "expected_event_ids": [
+        "REPLACE_WITH_EXPECTED_LOCATIONEVENT_OBJECTID"
+      ],
+      "expected_answer_contains": [
+        "REPLACE_WITH_A_PHRASE_THAT_MUST_APPEAR_IN_THE_ANSWER"
+      ]
+    },
+    {
+      "id": "Q14",
+      "question": "How much time did I spend at the university this week?",
+      "intent": "visit_duration",
+      "authorized_user_ids": [
+        "REPLACE_WITH_TEST_USER_OBJECTID"
+      ],
+      "expected_event_ids": [
+        "REPLACE_WITH_EXPECTED_LOCATIONEVENT_OBJECTID"
+      ],
+      "expected_answer_contains": [
+        "REPLACE_WITH_A_PHRASE_THAT_MUST_APPEAR_IN_THE_ANSWER"
+      ]
+    },
+    {
+      "id": "Q15",
+      "question": "Where was I around 1 PM yesterday?",
+      "intent": "location_at_time",
+      "authorized_user_ids": [
+        "REPLACE_WITH_TEST_USER_OBJECTID"
+      ],
+      "expected_event_ids": [
+        "REPLACE_WITH_EXPECTED_LOCATIONEVENT_OBJECTID"
+      ],
+      "expected_answer_contains": [
+        "REPLACE_WITH_A_PHRASE_THAT_MUST_APPEAR_IN_THE_ANSWER"
+      ]
+    },
+    {
+      "id": "Q16",
+      "question": "Where was I at 8:30 PM yesterday?",
+      "intent": "location_at_time",
+      "authorized_user_ids": [
+        "REPLACE_WITH_TEST_USER_OBJECTID"
+      ],
+      "expected_event_ids": [
+        "REPLACE_WITH_EXPECTED_LOCATIONEVENT_OBJECTID"
+      ],
+      "expected_answer_contains": [
+        "REPLACE_WITH_A_PHRASE_THAT_MUST_APPEAR_IN_THE_ANSWER"
+      ]
+    },
+    {
+      "id": "Q17",
+      "question": "Did I go to the market this week?",
+      "intent": "history_summary",
+      "authorized_user_ids": [
+        "REPLACE_WITH_TEST_USER_OBJECTID"
+      ],
+      "expected_event_ids": [
+        "REPLACE_WITH_EXPECTED_LOCATIONEVENT_OBJECTID"
+      ],
+      "expected_answer_contains": [
+        "REPLACE_WITH_A_PHRASE_THAT_MUST_APPEAR_IN_THE_ANSWER"
+      ]
+    },
+    {
+      "id": "Q18",
+      "question": "What places have I visited most frequently?",
+      "intent": "history_summary",
+      "authorized_user_ids": [
+        "REPLACE_WITH_TEST_USER_OBJECTID"
+      ],
+      "expected_event_ids": [
+        "REPLACE_WITH_EXPECTED_LOCATIONEVENT_OBJECTID"
+      ],
+      "expected_answer_contains": [
+        "REPLACE_WITH_A_PHRASE_THAT_MUST_APPEAR_IN_THE_ANSWER"
+      ]
+    },
+    {
+      "id": "Q19",
+      "question": "Compare my office visits across the available history.",
+      "intent": "history_summary",
+      "authorized_user_ids": [
+        "REPLACE_WITH_TEST_USER_OBJECTID"
+      ],
+      "expected_event_ids": [
+        "REPLACE_WITH_EXPECTED_LOCATIONEVENT_OBJECTID"
+      ],
+      "expected_answer_contains": [
+        "REPLACE_WITH_A_PHRASE_THAT_MUST_APPEAR_IN_THE_ANSWER"
+      ]
+    },
+    {
+      "id": "Q20",
+      "question": "What was my longest recorded stay?",
+      "intent": "history_summary",
+      "authorized_user_ids": [
+        "REPLACE_WITH_TEST_USER_OBJECTID"
+      ],
+      "expected_event_ids": [
+        "REPLACE_WITH_EXPECTED_LOCATIONEVENT_OBJECTID"
+      ],
+      "expected_answer_contains": [
+        "REPLACE_WITH_A_PHRASE_THAT_MUST_APPEAR_IN_THE_ANSWER"
+      ]
+    },
+    {
+      "id": "Q21",
+      "question": "Which places did I visit between 9 AM and 5 PM yesterday?",
+      "intent": "location_timeline",
+      "authorized_user_ids": [
+        "REPLACE_WITH_TEST_USER_OBJECTID"
+      ],
+      "expected_event_ids": [
+        "REPLACE_WITH_EXPECTED_LOCATIONEVENT_OBJECTID"
+      ],
+      "expected_answer_contains": [
+        "REPLACE_WITH_A_PHRASE_THAT_MUST_APPEAR_IN_THE_ANSWER"
+      ]
+    },
+    {
+      "id": "Q22",
+      "question": "When was I closest to my authorized friend?",
+      "intent": "closest_people",
+      "authorized_user_ids": [
+        "REPLACE_WITH_TEST_USER_OBJECTID"
+      ],
+      "expected_event_ids": [
+        "REPLACE_WITH_EXPECTED_LOCATIONEVENT_OBJECTID"
+      ],
+      "expected_answer_contains": [
+        "REPLACE_WITH_A_PHRASE_THAT_MUST_APPEAR_IN_THE_ANSWER"
+      ]
+    },
+    {
+      "id": "Q23",
+      "question": "What was the duration of my stay at the cafe?",
+      "intent": "visit_duration",
+      "authorized_user_ids": [
+        "REPLACE_WITH_TEST_USER_OBJECTID"
+      ],
+      "expected_event_ids": [
+        "REPLACE_WITH_EXPECTED_LOCATIONEVENT_OBJECTID"
+      ],
+      "expected_answer_contains": [
+        "REPLACE_WITH_A_PHRASE_THAT_MUST_APPEAR_IN_THE_ANSWER"
+      ]
+    },
+    {
+      "id": "Q24",
+      "question": "List the arrival and departure events for the university.",
+      "intent": "location_timeline",
+      "authorized_user_ids": [
+        "REPLACE_WITH_TEST_USER_OBJECTID"
+      ],
+      "expected_event_ids": [
+        "REPLACE_WITH_EXPECTED_LOCATIONEVENT_OBJECTID"
+      ],
+      "expected_answer_contains": [
+        "REPLACE_WITH_A_PHRASE_THAT_MUST_APPEAR_IN_THE_ANSWER"
+      ]
+    },
+    {
+      "id": "Q25",
+      "question": "Give me a concise summary of my recorded visits last week.",
+      "intent": "history_summary",
+      "authorized_user_ids": [
+        "REPLACE_WITH_TEST_USER_OBJECTID"
+      ],
+      "expected_event_ids": [
+        "REPLACE_WITH_EXPECTED_LOCATIONEVENT_OBJECTID"
+      ],
+      "expected_answer_contains": [
+        "REPLACE_WITH_A_PHRASE_THAT_MUST_APPEAR_IN_THE_ANSWER"
+      ]
+    }
+  ]
+}
