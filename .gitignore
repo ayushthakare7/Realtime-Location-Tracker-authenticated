@@ -5,3 +5,6 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 
+
+# Generated offline evaluation report
+rag_service/evaluation/latest_results.json
