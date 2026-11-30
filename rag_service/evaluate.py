@@ -36,6 +36,7 @@ def main():
     hit3 = 0
     hit5 = 0
     answer_correct = 0
+    successful = 0
 
     for number, item in enumerate(questions, start=1):
         # Do not run with unfinished example labels.
@@ -76,6 +77,7 @@ def main():
             if contains_all(answer, item["expected_answer_contains"]):
                 answer_correct += 1
 
+            successful += 1
             print(f"{number}. {item['question']}")
             print(f"   Hit@3: {bool(expected_ids.intersection(found_ids[:3]))}")
             print(f"   Hit@5: {bool(expected_ids.intersection(found_ids[:5]))}")
