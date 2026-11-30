@@ -12,6 +12,34 @@ const { placeLabel, reverseGeocode } = require("../services/locationEvents.servi
 const { geocodePlace } = require("../services/geocoding.service");
 const { findNearbyPlaces } = require("../services/nearbyPlaces.service");
 
+const mongoose = require("mongoose");
+
+async function logNodeDirectAnswer(req, question, startedAt, answer) {
+  try {
+    if (mongoose.connection.readyState !== 1) return;
+    const rawUserId = req.user?.userId;
+    const userId = rawUserId && mongoose.Types.ObjectId.isValid(String(rawUserId))
+      ? new mongoose.Types.ObjectId(String(rawUserId))
+      : null;
+    const totalLatencyMs = Number(process.hrtime.bigint() - startedAt) / 1e6;
+    await mongoose.connection.collection("querylogs").insertOne({
+      userId,
+      query: String(question || "").slice(0, 500),
+      intent: "node_direct_answer",
+      retrievedEventIds: [],
+      retrievalScores: [],
+      stageLatencyMs: { nodeDirectExecution: Math.max(0, totalLatencyMs) },
+      totalLatencyMs: Math.max(0, totalLatencyMs),
+      noAnswer: !String(answer || "").trim(),
+      status: "success",
+      errorType: null,
+      createdAt: new Date()
+    });
+  } catch (error) {
+    console.warn("[Reva] Direct-answer query log write failed:", error.name);
+  }
+}
+
 const { distanceKm, isCurrentQuestion, isOwnCurrentQuestion, isGeoAddressQuestion, requestedUsername, isFallbackPlace, describeNearbyLocation } = require("../services/locationAnswerFormatting.service");
 
 exports.askMap = async (req, res) => {
@@ -20,6 +48,15 @@ exports.askMap = async (req, res) => {
     if (!question || question.length > 500) return res.status(400).json({ success: false, message: "Question must be 1-500 characters." });
     if (req.body.aiConsent !== true) return res.status(400).json({ success: false, message: "Consent is required before sending location records to the assistant." });
     const uid = req.user.userId;
+    const queryStartedAt = process.hrtime.bigint();
+    // Log successful direct Node answers; streamed Python RAG requests keep their own logs.
+    const originalJson = res.json.bind(res);
+    res.json = function (payload) {
+      if (payload?.success === true && typeof payload.answer === "string") {
+        void logNodeDirectAnswer(req, question, queryStartedAt, payload.answer);
+      }
+      return originalJson(payload);
+    };
     const links = await Friendship.find({ status: "accepted", $or: [{ requester: uid }, { recipient: uid }] }).lean();
     const friendIds = links.map(f => String(f.requester) === String(uid) ? f.recipient : f.requester);
     const users = await User.find({ _id: { $in: friendIds }, sharingEnabled: true }).select("_id username historyEnabled").lean();
