@@ -68,8 +68,17 @@ def log_query(
             scores.append(float(score) if isinstance(score, (int, float)) else None)
 
     normalized_user_id = None
-    if isinstance(user_id, str) and ObjectId.is_valid(user_id):
-        normalized_user_id = ObjectId(user_id)
+    if isinstance(user_id, ObjectId):
+        normalized_user_id = user_id
+    elif isinstance(user_id, str):
+        candidate = user_id.strip()
+        if ObjectId.is_valid(candidate):
+            normalized_user_id = ObjectId(candidate)
+    elif isinstance(user_id, dict):
+        # Accept Extended JSON ObjectId values if a caller ever supplies them.
+        candidate = user_id.get("$oid")
+        if isinstance(candidate, str) and ObjectId.is_valid(candidate):
+            normalized_user_id = ObjectId(candidate)
 
     record = {
         "userId": normalized_user_id,
