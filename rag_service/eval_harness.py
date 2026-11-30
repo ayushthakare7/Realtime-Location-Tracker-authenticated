@@ -16,6 +16,8 @@ import time
 from pathlib import Path
 from typing import Any
 
+from bson import ObjectId
+
 RAG_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(RAG_DIR))
 
@@ -64,10 +66,16 @@ def load_dataset(path: Path) -> list[dict[str, Any]]:
             raise ValueError(f"Case {index} has an empty question.")
         if not isinstance(case["authorized_user_ids"], list) or not case["authorized_user_ids"]:
             raise ValueError(f"Case {index} needs at least one authorized test-user ObjectId.")
+        if not all(isinstance(value, str) and ObjectId.is_valid(value) for value in case["authorized_user_ids"]):
+            raise ValueError(f"Case {index} contains an invalid authorized_user_id; use real test-account ObjectId strings.")
         if not isinstance(case["expected_event_ids"], list) or not case["expected_event_ids"]:
             raise ValueError(f"Case {index} needs one or more expected event ObjectIds.")
+        if not all(isinstance(value, str) and ObjectId.is_valid(value) for value in case["expected_event_ids"]):
+            raise ValueError(f"Case {index} contains an invalid expected_event_id; use real LocationEvent ObjectId strings.")
         if not isinstance(case["expected_answer_contains"], list) or not case["expected_answer_contains"]:
             raise ValueError(f"Case {index} needs expected_answer_contains phrases.")
+        if not all(isinstance(value, str) and value.strip() and not value.startswith("REPLACE_") for value in case["expected_answer_contains"]):
+            raise ValueError(f"Case {index} still contains an answer-phrase placeholder.")
     return cases
 
 
