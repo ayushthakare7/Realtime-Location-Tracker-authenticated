@@ -183,7 +183,7 @@ class RevaRAGHandler(BaseHTTPRequestHandler):
                         emit("token", content=direct_answer)
                         emit("done")
                         log_query(
-                            user_id=payload.get("userId") or payload.get("user_id"),
+                            user_id=get_log_user_id(payload),
                             question=question.strip(), intent=extracted_intent.get("intent", "time_query"),
                             stage_latency_ms=stage_timings,
                             total_latency_ms=(time.perf_counter() - started) * 1000,
@@ -222,7 +222,7 @@ class RevaRAGHandler(BaseHTTPRequestHandler):
                                         emit("token", content=item["text"])
                     emit("done")
                     log_query(
-                        user_id=payload.get("userId") or payload.get("user_id"),
+                        user_id=get_log_user_id(payload),
                         question=question.strip(), intent=extracted_intent.get("intent", "other"),
                         retrieved_events=retrieved_events, stage_latency_ms=stage_timings,
                         total_latency_ms=(time.perf_counter() - started) * 1000,
@@ -231,7 +231,7 @@ class RevaRAGHandler(BaseHTTPRequestHandler):
                     print("[Reva RAG] /ask-stream completed", flush=True)
                 except Exception as exc:
                     log_query(
-                        user_id=payload.get("userId") or payload.get("user_id"),
+                        user_id=get_log_user_id(payload),
                         question=question.strip(), intent=extracted_intent.get("intent", "unknown"),
                         retrieved_events=retrieved_events, stage_latency_ms=stage_timings,
                         total_latency_ms=(time.perf_counter() - started) * 1000,
@@ -278,7 +278,7 @@ class RevaRAGHandler(BaseHTTPRequestHandler):
                             "retrievedEvents": 0,
                         }
                         log_query(
-                            user_id=payload.get("userId") or payload.get("user_id"),
+                            user_id=get_log_user_id(payload),
                             question=question.strip(), intent=extracted_intent.get("intent", "time_query"),
                             stage_latency_ms=stage_timings,
                             total_latency_ms=(time.perf_counter() - started) * 1000,
@@ -305,7 +305,7 @@ class RevaRAGHandler(BaseHTTPRequestHandler):
                         "locationTools": result.get("location_tools", {"route": "none", "results": []}),
                     }
                     log_query(
-                        user_id=payload.get("userId") or payload.get("user_id"),
+                        user_id=get_log_user_id(payload),
                         question=question.strip(), intent=response["intent"],
                         retrieved_events=retrieved_events, stage_latency_ms=stage_timings,
                         total_latency_ms=(time.perf_counter() - started) * 1000,
@@ -313,7 +313,7 @@ class RevaRAGHandler(BaseHTTPRequestHandler):
                     )
                 except Exception as exc:
                     log_query(
-                        user_id=payload.get("userId") or payload.get("user_id"),
+                        user_id=get_log_user_id(payload),
                         question=question.strip(), intent=extracted_intent.get("intent", "unknown"),
                         retrieved_events=retrieved_events, stage_latency_ms=stage_timings,
                         total_latency_ms=(time.perf_counter() - started) * 1000,
