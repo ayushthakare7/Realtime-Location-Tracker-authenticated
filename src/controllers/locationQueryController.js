@@ -4,6 +4,7 @@ const Friendship = require("../models/Friendship");
 const { askMap } = require("./trackerController");
 const { understandLocationQuestion } = require("../services/gemini.service");
 const { geocodePlace } = require("../services/geocoding.service");
+const { inferPersonDistanceIntent } = require("../services/personDistanceIntent.service");
 
 function distanceKm(aLat, aLon, bLat, bLon) {
   const rad = value => value * Math.PI / 180;
@@ -132,21 +133,93 @@ async function answerDistanceQuestion(req, parsed) {
   }
 }
 
+async function inferFriendPlaceDistanceIntent(question, currentUserId) {
+  const q = String(question || "").trim();
+  if (!/\b(distance|far|apart|kilomet(?:er|re)s?|miles?|how long|travel time|drive|driving)\b/i.test(q)) return null;
+
+  const friendships = await Friendship.find({
+    status: "accepted",
+    $or: [{ requester: currentUserId }, { recipient: currentUserId }]
+  }).select("requester recipient").lean();
+  const ids = friendships.map(f => String(f.requester) === String(currentUserId) ? f.recipient : f.requester);
+  const friends = await User.find({ _id: { $in: ids } }).select("_id username").lean();
+  const lower = q.toLocaleLowerCase("en");
+  const matches = friends
+    .filter(person => {
+      const name = String(person.username || "");
+      const escaped = name.replace(/[.*+?^\${}()|[\]\\]/g, "\\$&");
+      return new RegExp("(^|[^a-z0-9_])" + escaped + "([^a-z0-9_]|$)", "i").test(q);
+    })
+    .sort((a, b) => lower.indexOf(a.username.toLocaleLowerCase("en")) - lower.indexOf(b.username.toLocaleLowerCase("en")));
+  if (matches.length !== 1) return null;
+
+  const friend = matches[0];
+  const name = friend.username;
+  const index = lower.indexOf(name.toLocaleLowerCase("en"));
+  const before = q.slice(0, index).trim();
+  const after = q.slice(index + name.length).trim();
+  const cleanPlace = value => value
+    .replace(/^[\s,;:.-]*(?:(?:how\s+far\s+is|how\s+far|how\s+long\s+is|what\s+is\s+the\s+distance|distance\s+between|distance\s+from|calculate\s+(?:the\s+)?distance|tell\s+me\s+the\s+distance)\s+)?/i, "")
+    .replace(/^[\s,;:.-]*(?:from|to|and|of|in)\s+/i, "")
+    .replace(/\s+(?:from|to|away|by\s+road|in\s+a\s+straight\s+line)\s*$/i, "")
+    .replace(/[?.!,;:]+$/g, "")
+    .trim();
+  const candidate = cleanPlace(before) || cleanPlace(after);
+  if (!candidate || /^(me|myself|you|user)$/i.test(candidate)) return null;
+  return {
+    intent: "distance",
+    origin: "friend",
+    originPerson: name,
+    destination: candidate,
+    destinationType: "place"
+  };
+}
+
+function inferPlaceDistanceIntent(question) {
+  const q = String(question || "").trim().replace(/[?.!]+$/g, "");
+  if (!/\b(distance|far|apart|kilomet(?:er|re)s?|miles?|how long|travel time|drive|driving)\b/i.test(q)) return null;
+  const patterns = [
+    /^(.+?)\s+(?:distance|far)\s+from\s+me$/i,
+    /^how\s+far\s+is\s+(.+?)\s+from\s+me$/i,
+    /^how\s+long\s+does\s+it\s+take\s+from\s+me\s+to\s+(.+)$/i,
+    /^distance\s+from\s+me\s+to\s+(.+)$/i,
+    /^(?:calculate\s+)?(?:the\s+)?distance\s+between\s+me\s+and\s+(.+)$/i
+  ];
+  for (const pattern of patterns) {
+    const match = q.match(pattern);
+    if (match && match[1].trim()) return { intent: "distance", origin: "me", destination: match[1].trim(), destinationType: "place" };
+  }
+  return null;
+}
+
 exports.ask = async (req, res) => {
   const question = String(req.body.question || "").trim();
 
   try {
     // LLM understands the open-ended question; deterministic code then performs
     // authorization, coordinate resolution, Haversine distance, and road routing.
-    const parsed = await understandLocationQuestion(question);
+    const parsed = inferPlaceDistanceIntent(question)
+      || await inferFriendPlaceDistanceIntent(question, req.user.userId)
+      || await inferPersonDistanceIntent(question, req.user.userId)
+      || await understandLocationQuestion(question);
 
     if (parsed?.intent === "distance") {
       const answer = await answerDistanceQuestion(req, parsed);
       if (answer) return res.json({ success: true, answer });
+      return res.json({
+        success: true,
+        answer: "I recognized a distance question, but couldn't confidently identify both endpoints. Please include the two people or the city/place."
+      });
     }
   } catch (error) {
-    // If query understanding fails, keep the existing RAG/history assistant available.
     console.error("Location question understanding failed:", error.message);
+    // Do not send a distance request to RAG, where it could invent or miss a calculation.
+    if (/\\b(distance|far|apart|kilomet(?:er|re)s?|miles?|how long|travel time|drive|driving)\\b/i.test(question)) {
+      return res.json({
+        success: true,
+        answer: "I couldn't reliably interpret that distance question right now. Please try again with both people or a city/place named."
+      });
+    }
   }
 
   return askMap(req, res);
